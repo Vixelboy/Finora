@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply bg-brand-soft text-slate-800 antialiased;
+}
+
+.dark body {
+  @apply bg-brand-navy text-slate-100;
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl sm:rounded-3xl border border-white/80 bg-white/85 shadow-sm shadow-violet-200/10 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/85 dark:shadow-none;
+  }
+  .glass-card {
+    @apply rounded-2xl sm:rounded-3xl border border-white/80 bg-white/85 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/85;
+  }
+  .glass-sheet {
+    @apply rounded-t-[28px] sm:rounded-3xl border-t sm:border border-white/80 bg-white/95 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/95;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-r from-brand to-indigo-500 px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-violet-400/20 transition-all duration-100 active:scale-[0.96] active:opacity-90 hover:brightness-105 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-xl sm:rounded-2xl border border-violet-200 bg-white/70 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium text-slate-700 transition-all duration-100 active:scale-[0.96] hover:bg-violet-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10;
+  }
+  .input {
+    @apply w-full rounded-xl sm:rounded-2xl border border-violet-200/90 bg-white/90 px-3.5 py-2.5 text-sm sm:text-sm outline-none transition-all duration-100 focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-white/10 dark:bg-white/5 dark:focus:border-brand;
+  }
+  .pressable {
+    @apply select-none transition-transform duration-75 active:scale-[0.96];
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+  }
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
