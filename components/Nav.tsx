@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Home,
@@ -34,8 +34,24 @@ export const allNavItems = [
 ];
 
 export default function Nav() {
+  const router = useRouter();
   const path = usePathname();
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Sync optimistic path when real pathname changes
+  useEffect(() => {
+    setPendingPath(null);
+  }, [path]);
+
+  // Aggressive route prefetching on mount for instantaneous page switching
+  useEffect(() => {
+    allNavItems.forEach((item) => {
+      try {
+        router.prefetch(item.href);
+      } catch {}
+    });
+  }, [router]);
 
   const triggerQuickAdd = () => {
     if (typeof window !== "undefined") {
@@ -46,6 +62,8 @@ export default function Nav() {
     }
   };
 
+  const currentPath = pendingPath ?? path;
+
   const isMenuSectionActive = [
     "/budget",
     "/savings",
@@ -54,7 +72,7 @@ export default function Nav() {
     "/income",
     "/settings",
     "/notifications",
-  ].some((p) => path.startsWith(p));
+  ].some((p) => currentPath.startsWith(p));
 
   return (
     <>
@@ -78,33 +96,51 @@ export default function Nav() {
 
           <nav className="space-y-1.5">
             {allNavItems.map(({ href, label, icon: I }) => {
-              const active = path.startsWith(href);
+              const active = currentPath === href || (href !== "/dashboard" && currentPath.startsWith(href));
               return (
                 <Link
                   key={href}
                   href={href}
                   prefetch={true}
-                  style={active ? { background: "var(--clay-theme-gradient)", color: "var(--clay-hero-text, #ffffff)" } : undefined}
-                  className={`group flex items-center gap-3 rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold transition-all duration-75 active:scale-[0.96] cursor-pointer ${
+                  onClick={() => {
+                    if (path !== href) {
+                      setPendingPath(href);
+                    }
+                  }}
+                  style={active ? { background: "var(--clay-theme-gradient)" } : undefined}
+                  className={`group relative flex items-center gap-3 rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold transition-all duration-75 active:scale-[0.96] cursor-pointer overflow-hidden ${
                     active
-                      ? "clay-btn !justify-start shadow-clay-sm !border-white/50"
+                      ? "clay-btn !justify-start shadow-clay-sm !border-white/60"
                       : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10"
                   }`}
                 >
                   <div
                     className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl transition-transform duration-75 ${
                       active
-                        ? "bg-black/10 dark:bg-white/20 shadow-sm"
+                        ? "bg-white/25 shadow-sm border border-white/40"
                         : "bg-slate-200/60 text-slate-600 group-hover:scale-105 dark:bg-white/10 dark:text-slate-300"
                     }`}
                   >
                     <I
                       size={16}
-                      className={active ? "drop-shadow-sm" : ""}
-                      style={{ color: active ? "var(--clay-hero-text, #ffffff)" : "var(--clay-primary)" }}
+                      className={active ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]" : ""}
+                      style={!active ? { color: "var(--clay-primary)" } : undefined}
                     />
                   </div>
-                  <span className="truncate">{label}</span>
+                  <span
+                    className="truncate font-black tracking-tight"
+                    style={
+                      active
+                        ? {
+                            color: "#ffffff",
+                            textShadow:
+                              "0 1px 3px rgba(15, 23, 42, 0.9), 0 0 2px rgba(15, 23, 42, 0.95), 0 0 10px rgba(15, 23, 42, 0.5)",
+                          }
+                        : undefined
+                    }
+                  >
+                    {label}
+                  </span>
                 </Link>
               );
             })}
@@ -125,21 +161,22 @@ export default function Nav() {
             <Link
               href="/dashboard"
               prefetch={true}
+              onClick={() => { if (path !== "/dashboard") setPendingPath("/dashboard"); }}
               aria-label="Beranda"
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 transition-all duration-75 active:scale-90 ${
-                path === "/dashboard"
+                currentPath === "/dashboard"
                   ? "text-brand"
                   : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <Home
                 size={19}
-                className={path === "/dashboard" ? "stroke-[2.5]" : "stroke-[1.8]"}
-                style={path === "/dashboard" ? { color: "var(--clay-primary)" } : undefined}
+                className={currentPath === "/dashboard" ? "stroke-[2.5]" : "stroke-[1.8]"}
+                style={currentPath === "/dashboard" ? { color: "var(--clay-primary)" } : undefined}
               />
               <span
-                className={`text-[9.5px] ${path === "/dashboard" ? "font-bold" : "font-medium"}`}
-                style={path === "/dashboard" ? { color: "var(--clay-primary)" } : undefined}
+                className={`text-[9.5px] ${currentPath === "/dashboard" ? "font-bold" : "font-medium"}`}
+                style={currentPath === "/dashboard" ? { color: "var(--clay-primary)" } : undefined}
               >
                 Beranda
               </span>
@@ -149,23 +186,24 @@ export default function Nav() {
             <Link
               href="/expenses"
               prefetch={true}
+              onClick={() => { if (path !== "/expenses") setPendingPath("/expenses"); }}
               aria-label="Transaksi"
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 transition-all duration-75 active:scale-90 ${
-                path.startsWith("/expenses") || path.startsWith("/income")
+                currentPath.startsWith("/expenses") || currentPath.startsWith("/income")
                   ? "text-brand"
                   : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <ArrowLeftRight
                 size={19}
-                className={path.startsWith("/expenses") || path.startsWith("/income") ? "stroke-[2.5]" : "stroke-[1.8]"}
-                style={path.startsWith("/expenses") || path.startsWith("/income") ? { color: "var(--clay-primary)" } : undefined}
+                className={currentPath.startsWith("/expenses") || currentPath.startsWith("/income") ? "stroke-[2.5]" : "stroke-[1.8]"}
+                style={currentPath.startsWith("/expenses") || currentPath.startsWith("/income") ? { color: "var(--clay-primary)" } : undefined}
               />
               <span
                 className={`text-[9.5px] ${
-                  path.startsWith("/expenses") || path.startsWith("/income") ? "font-bold" : "font-medium"
+                  currentPath.startsWith("/expenses") || currentPath.startsWith("/income") ? "font-bold" : "font-medium"
                 }`}
-                style={path.startsWith("/expenses") || path.startsWith("/income") ? { color: "var(--clay-primary)" } : undefined}
+                style={currentPath.startsWith("/expenses") || currentPath.startsWith("/income") ? { color: "var(--clay-primary)" } : undefined}
               >
                 Transaksi
               </span>
@@ -186,21 +224,22 @@ export default function Nav() {
             <Link
               href="/bills"
               prefetch={true}
+              onClick={() => { if (path !== "/bills") setPendingPath("/bills"); }}
               aria-label="Tagihan"
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 transition-all duration-75 active:scale-90 ${
-                path.startsWith("/bills")
+                currentPath.startsWith("/bills")
                   ? "text-brand"
                   : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <Receipt
                 size={19}
-                className={path.startsWith("/bills") ? "stroke-[2.5]" : "stroke-[1.8]"}
-                style={path.startsWith("/bills") ? { color: "var(--clay-primary)" } : undefined}
+                className={currentPath.startsWith("/bills") ? "stroke-[2.5]" : "stroke-[1.8]"}
+                style={currentPath.startsWith("/bills") ? { color: "var(--clay-primary)" } : undefined}
               />
               <span
-                className={`text-[9.5px] ${path.startsWith("/bills") ? "font-bold" : "font-medium"}`}
-                style={path.startsWith("/bills") ? { color: "var(--clay-primary)" } : undefined}
+                className={`text-[9.5px] ${currentPath.startsWith("/bills") ? "font-bold" : "font-medium"}`}
+                style={currentPath.startsWith("/bills") ? { color: "var(--clay-primary)" } : undefined}
               >
                 Tagihan
               </span>
@@ -286,12 +325,15 @@ export default function Nav() {
               {/* Grid Menu Cards */}
               <div className="grid grid-cols-2 gap-2 overflow-y-auto max-h-[58vh] no-scrollbar py-1">
                 {allNavItems.map(({ href, label, icon: I, desc }) => {
-                  const active = path.startsWith(href);
+                  const active = currentPath === href || (href !== "/dashboard" && currentPath.startsWith(href));
                   return (
                     <Link
                       key={href}
                       href={href}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={() => {
+                        if (path !== href) setPendingPath(href);
+                        setMenuOpen(false);
+                      }}
                       className={`clay-card flex flex-col justify-between p-2.5 transition active:scale-[0.97] ${
                         active
                           ? "!border-brand ring-2 ring-brand/30"
