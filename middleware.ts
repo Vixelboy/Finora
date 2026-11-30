@@ -17,13 +17,21 @@ export async function middleware(req: NextRequest) {
     return res;
   }
 
-  // Jika Supabase URL belum diisi atau masih placeholder, izinkan akses login/register
+  // Jika Supabase URL belum diisi atau masih placeholder, otomatis izinkan demo mode
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey || supabaseUrl.includes("placeholder")) {
-    if (!isPublic) return NextResponse.redirect(new URL("/login", req.url));
-    return res;
+    // Auto-set demo cookie so the app works without real Supabase
+    if (p === "/login" || p === "/register") {
+      const redirect = NextResponse.redirect(new URL("/dashboard", req.url));
+      redirect.cookies.set("finora_demo", "true", { path: "/", maxAge: 604800 });
+      return redirect;
+    }
+    // Allow all app pages in placeholder/demo mode
+    const demoRes = NextResponse.next({ request: req });
+    demoRes.cookies.set("finora_demo", "true", { path: "/", maxAge: 604800 });
+    return demoRes;
   }
 
   try {

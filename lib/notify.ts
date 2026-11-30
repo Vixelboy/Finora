@@ -27,7 +27,9 @@ export async function syncNotifications(prefs: any = {}, levels: number[] = [70,
     if (inc || exp) rows.push({ user_id, type: "summary", ref_key: `summary:${py}-${pad(pm)}`, title: `Ringkasan ${pm}/${py}`, body: `Pemasukan ${rupiah(inc)} · Pengeluaran ${rupiah(exp)} · Selisih ${rupiah(inc - exp)}` });
   }
   if (!rows.length) return;
-  const { data } = await s.from("notifications").upsert(rows, { onConflict: "user_id,ref_key", ignoreDuplicates: true }).select();
+  const upsertQuery: any = s.from("notifications").upsert(rows, { onConflict: "user_id,ref_key", ignoreDuplicates: true });
+  const res = typeof upsertQuery.select === "function" ? await upsertQuery.select() : await upsertQuery;
+  const data = res?.data;
   if (data?.length) {
     if ("Notification" in window && Notification.permission === "granted")
       data.slice(0, 3).forEach((n: any) => { try { new Notification(n.title, { body: n.body ?? "", icon: "/icons/icon-192.png" }); } catch {} });

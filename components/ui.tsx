@@ -97,18 +97,19 @@ export const Empty = ({ text, emoji = "🫧" }: { text: string; emoji?: string }
 
 export function Progress({ value, className = "" }: { value: number; className?: string }) {
   const pct = Math.min(100, Math.max(0, value));
-  const color =
-    value >= 100
-      ? "bg-rose-500"
-      : value >= 90
-      ? "bg-orange-500"
-      : value >= 70
-      ? "bg-amber-400"
-      : "bg-gradient-to-r from-brand to-brand-sky";
+  const isHigh = value >= 100;
+  const isWarn = value >= 90;
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10 ${className}`}>
+    <div className={`h-2.5 overflow-hidden rounded-full clay-input p-0.5 ${className}`}>
       <motion.div
-        className={`h-full rounded-full ${color}`}
+        className="h-full rounded-full transition-all"
+        style={{
+          background: isHigh
+            ? "linear-gradient(90deg, #F43F5E, #E11D48)"
+            : isWarn
+            ? "linear-gradient(90deg, #F59E0B, #D97706)"
+            : "var(--clay-theme-gradient)",
+        }}
         initial={{ width: 0 }}
         animate={{ width: `${pct}%` }}
         transition={{ duration: 0.5, ease: "easeOut" }}
@@ -213,12 +214,12 @@ export function TxRow({
 }) {
   return (
     <div
-      className={`glass flex items-center gap-2.5 p-2.5 transition active:scale-[0.99] sm:p-3 ${
-        mandatory ? "border-l-3 !border-l-brand ring-1 ring-brand/30" : ""
+      className={`clay-card flex items-center gap-2.5 p-2.5 sm:p-3 transition-transform duration-75 active:scale-[0.99] ${
+        mandatory ? "border-l-4 !border-l-brand ring-2 ring-brand/30" : ""
       }`}
     >
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1 truncate text-xs sm:text-sm font-semibold">
+        <p className="flex items-center gap-1.5 truncate text-xs sm:text-sm font-bold">
           {mandatory && <Star size={12} className="shrink-0 fill-amber-400 text-amber-400" />}
           <span className="truncate">{title}</span>
         </p>
@@ -226,29 +227,29 @@ export function TxRow({
         {extra}
       </div>
       <div className="shrink-0 text-right">
-        <p className={`text-xs sm:text-sm font-bold ${tone === "in" ? "text-emerald-500" : "text-rose-500"}`}>
+        <p className={`text-xs sm:text-sm font-black ${tone === "in" ? "text-emerald-500" : "text-rose-500"}`}>
           {tone === "in" ? "+" : "-"}
           {rupiah(amount)}
         </p>
       </div>
       {(onEdit || onDelete) && (
-        <div className="flex shrink-0 items-center gap-0.5 ml-1">
+        <div className="flex shrink-0 items-center gap-1 ml-1.5">
           {onEdit && (
             <button
               aria-label="Edit"
               onClick={onEdit}
-              className="grid h-7 w-7 place-items-center rounded-full hover:bg-violet-100 dark:hover:bg-white/10"
+              className="clay-btn-outline grid h-7 w-7 place-items-center !rounded-full text-slate-600 dark:text-slate-300"
             >
-              <Pencil size={13} />
+              <Pencil size={12} />
             </button>
           )}
           {onDelete && (
             <button
               aria-label="Hapus"
               onClick={onDelete}
-              className="grid h-7 w-7 place-items-center rounded-full text-rose-500 hover:bg-rose-100 dark:hover:bg-white/10"
+              className="clay-btn-outline grid h-7 w-7 place-items-center !rounded-full !bg-rose-50 !text-rose-500 !border-rose-200 dark:!bg-rose-950/40 dark:!text-rose-300"
             >
-              <Trash2 size={13} />
+              <Trash2 size={12} />
             </button>
           )}
         </div>

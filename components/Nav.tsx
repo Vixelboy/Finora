@@ -9,7 +9,7 @@ import {
   ArrowUpCircle,
   Receipt,
   Target,
-  PiggyBank,
+  Coins,
   CalendarDays,
   BarChart3,
   Settings,
@@ -27,7 +27,7 @@ export const allNavItems = [
   { href: "/income", label: "Pemasukan", icon: ArrowDownCircle, desc: "Gaji, bonus & pendapatan" },
   { href: "/bills", label: "Tagihan", icon: Receipt, desc: "Pengingat jatuh tempo & cicilan" },
   { href: "/budget", label: "Anggaran", icon: Target, desc: "Batas limit belanja per kategori" },
-  { href: "/savings", label: "Tabungan", icon: PiggyBank, desc: "Target impian & pengingat nabung" },
+  { href: "/savings", label: "Tabungan", icon: Coins, desc: "Target impian & pengingat nabung" },
   { href: "/calendar", label: "Kalender", icon: CalendarDays, desc: "Jadwal transaksi bulanan" },
   { href: "/analytics", label: "Analytics", icon: BarChart3, desc: "Laporan grafis & ekspor PDF/CSV" },
   { href: "/settings", label: "Pengaturan", icon: Settings, desc: "Profil, tema, backup data" },
@@ -59,52 +59,72 @@ export default function Nav() {
   return (
     <>
       {/* DESKTOP SIDEBAR */}
-      <aside className="glass fixed inset-y-3 left-3 hidden w-60 flex-col justify-between p-4 shadow-lg md:flex z-30">
+      <aside className="clay-card fixed inset-y-3 left-3 hidden w-60 flex-col justify-between p-4 shadow-lg md:flex z-30">
         <div>
           <div className="mb-5 flex items-center gap-2 px-2 py-1">
-            <div className="grid h-9 w-9 place-items-center rounded-2xl bg-gradient-to-tr from-brand to-indigo-400 text-white shadow-sm">
+            <div
+              className="clay-icon-primary grid h-9 w-9 place-items-center rounded-2xl text-white shadow-clay-sm"
+              style={{ background: "var(--clay-theme-gradient)" }}
+            >
               <Sparkles size={18} />
             </div>
             <div>
-              <span className="text-lg font-black tracking-tight text-brand">FINORA</span>
-              <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Personal Finance</p>
+              <span className="text-lg font-black tracking-tight" style={{ color: "var(--clay-primary)" }}>
+                FINORA
+              </span>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">3D Clay Finance</p>
             </div>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="space-y-1.5">
             {allNavItems.map(({ href, label, icon: I }) => {
               const active = path.startsWith(href);
               return (
                 <Link
                   key={href}
                   href={href}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition active:scale-[0.98] ${
+                  prefetch={true}
+                  style={active ? { background: "var(--clay-theme-gradient)", color: "var(--clay-hero-text, #ffffff)" } : undefined}
+                  className={`group flex items-center gap-3 rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold transition-all duration-75 active:scale-[0.96] cursor-pointer ${
                     active
-                      ? "bg-gradient-to-r from-brand to-indigo-600 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-violet-50 dark:text-slate-300 dark:hover:bg-white/5"
+                      ? "clay-btn !justify-start shadow-clay-sm !border-white/50"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10"
                   }`}
                 >
-                  <I size={17} className={active ? "text-white" : "text-brand"} />
-                  {label}
+                  <div
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl transition-transform duration-75 ${
+                      active
+                        ? "bg-black/10 dark:bg-white/20 shadow-sm"
+                        : "bg-slate-200/60 text-slate-600 group-hover:scale-105 dark:bg-white/10 dark:text-slate-300"
+                    }`}
+                  >
+                    <I
+                      size={16}
+                      className={active ? "drop-shadow-sm" : ""}
+                      style={{ color: active ? "var(--clay-hero-text, #ffffff)" : "var(--clay-primary)" }}
+                    />
+                  </div>
+                  <span className="truncate">{label}</span>
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="rounded-xl border border-violet-100/60 bg-violet-50/50 p-2.5 text-xs dark:border-white/5 dark:bg-white/5">
-          <p className="font-semibold text-slate-700 dark:text-slate-200">Finora App</p>
+        <div className="rounded-xl border border-white/60 bg-white/40 p-2.5 text-xs dark:border-white/5 dark:bg-white/5 backdrop-blur-sm">
+          <p className="font-bold text-slate-700 dark:text-slate-200">Finora 3D Clay</p>
           <p className="text-[10px] opacity-60">Gen Z Finance Companion</p>
         </div>
       </aside>
 
-      {/* MOBILE NATIVE BOTTOM DOCK (COMPACT & RESPONSIVE) */}
+      {/* MOBILE NATIVE BOTTOM DOCK (COMPACT & 3D CLAY) */}
       <nav className="fixed inset-x-0 bottom-0 z-40 block md:hidden">
-        <div className="mx-2 mb-1.5 rounded-2xl border border-white/80 bg-white/95 px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-lg dark:border-white/10 dark:bg-slate-900/95">
+        <div className="mx-2 mb-1.5 rounded-2xl clay-card px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-lg">
           <div className="flex items-center justify-around">
             {/* 1. Beranda */}
             <Link
               href="/dashboard"
+              prefetch={true}
               aria-label="Beranda"
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 transition-all duration-75 active:scale-90 ${
                 path === "/dashboard"
@@ -112,8 +132,15 @@ export default function Nav() {
                   : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
-              <Home size={19} className={path === "/dashboard" ? "stroke-[2.5]" : "stroke-[1.8]"} />
-              <span className={`text-[9.5px] ${path === "/dashboard" ? "font-bold" : "font-medium"}`}>
+              <Home
+                size={19}
+                className={path === "/dashboard" ? "stroke-[2.5]" : "stroke-[1.8]"}
+                style={path === "/dashboard" ? { color: "var(--clay-primary)" } : undefined}
+              />
+              <span
+                className={`text-[9.5px] ${path === "/dashboard" ? "font-bold" : "font-medium"}`}
+                style={path === "/dashboard" ? { color: "var(--clay-primary)" } : undefined}
+              >
                 Beranda
               </span>
             </Link>
@@ -121,6 +148,7 @@ export default function Nav() {
             {/* 2. Transaksi */}
             <Link
               href="/expenses"
+              prefetch={true}
               aria-label="Transaksi"
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 transition-all duration-75 active:scale-90 ${
                 path.startsWith("/expenses") || path.startsWith("/income")
@@ -131,11 +159,13 @@ export default function Nav() {
               <ArrowLeftRight
                 size={19}
                 className={path.startsWith("/expenses") || path.startsWith("/income") ? "stroke-[2.5]" : "stroke-[1.8]"}
+                style={path.startsWith("/expenses") || path.startsWith("/income") ? { color: "var(--clay-primary)" } : undefined}
               />
               <span
                 className={`text-[9.5px] ${
                   path.startsWith("/expenses") || path.startsWith("/income") ? "font-bold" : "font-medium"
                 }`}
+                style={path.startsWith("/expenses") || path.startsWith("/income") ? { color: "var(--clay-primary)" } : undefined}
               >
                 Transaksi
               </span>
@@ -143,9 +173,11 @@ export default function Nav() {
 
             {/* 3. Center Elevated Action Button (Quick Add) */}
             <button
+              type="button"
               onClick={triggerQuickAdd}
               aria-label="Tambah Transaksi Cepat"
-              className="-mt-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-tr from-brand via-violet-600 to-indigo-500 text-white shadow-md shadow-violet-500/30 ring-3 ring-white transition-all duration-75 active:scale-90 dark:ring-slate-900"
+              style={{ background: "var(--clay-theme-gradient)" }}
+              className="-mt-3.5 flex h-11 w-11 items-center justify-center rounded-full clay-btn text-white shadow-clay-sm ring-3 ring-white transition-all duration-75 active:scale-90 cursor-pointer dark:ring-slate-900"
             >
               <Plus size={22} className="stroke-[2.5]" />
             </button>
@@ -153,6 +185,7 @@ export default function Nav() {
             {/* 4. Tagihan */}
             <Link
               href="/bills"
+              prefetch={true}
               aria-label="Tagihan"
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 transition-all duration-75 active:scale-90 ${
                 path.startsWith("/bills")
@@ -160,8 +193,15 @@ export default function Nav() {
                   : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
-              <Receipt size={19} className={path.startsWith("/bills") ? "stroke-[2.5]" : "stroke-[1.8]"} />
-              <span className={`text-[9.5px] ${path.startsWith("/bills") ? "font-bold" : "font-medium"}`}>
+              <Receipt
+                size={19}
+                className={path.startsWith("/bills") ? "stroke-[2.5]" : "stroke-[1.8]"}
+                style={path.startsWith("/bills") ? { color: "var(--clay-primary)" } : undefined}
+              />
+              <span
+                className={`text-[9.5px] ${path.startsWith("/bills") ? "font-bold" : "font-medium"}`}
+                style={path.startsWith("/bills") ? { color: "var(--clay-primary)" } : undefined}
+              >
                 Tagihan
               </span>
             </Link>
@@ -183,6 +223,11 @@ export default function Nav() {
                     ? "stroke-[2.5]"
                     : "stroke-[1.8]"
                 }
+                style={
+                  isMenuSectionActive && !path.startsWith("/expenses") && !path.startsWith("/income")
+                    ? { color: "var(--clay-primary)" }
+                    : undefined
+                }
               />
               <span
                 className={`text-[9.5px] ${
@@ -190,6 +235,11 @@ export default function Nav() {
                     ? "font-bold"
                     : "font-medium"
                 }`}
+                style={
+                  isMenuSectionActive && !path.startsWith("/expenses") && !path.startsWith("/income")
+                    ? { color: "var(--clay-primary)" }
+                    : undefined
+                }
               >
                 Menu
               </span>
@@ -242,21 +292,22 @@ export default function Nav() {
                       key={href}
                       href={href}
                       onClick={() => setMenuOpen(false)}
-                      className={`flex flex-col justify-between rounded-xl border p-2.5 transition active:scale-[0.97] ${
+                      className={`clay-card flex flex-col justify-between p-2.5 transition active:scale-[0.97] ${
                         active
-                          ? "border-brand/40 bg-violet-50/90 dark:border-brand/50 dark:bg-violet-950/40"
-                          : "border-violet-100/70 bg-white/70 hover:bg-violet-50/50 dark:border-white/5 dark:bg-white/5"
+                          ? "!border-brand ring-2 ring-brand/30"
+                          : ""
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         <div
-                          className={`grid h-7 w-7 place-items-center rounded-lg ${
+                          className={`grid h-7 w-7 place-items-center rounded-lg shadow-clay-sm ${
                             active
-                              ? "bg-brand text-white shadow-sm"
-                              : "bg-violet-100 text-brand dark:bg-white/10 dark:text-violet-300"
+                              ? "clay-icon-primary text-white"
+                              : "bg-slate-100 text-brand dark:bg-white/10"
                           }`}
+                          style={active ? { background: "var(--clay-theme-gradient)" } : undefined}
                         >
-                          <I size={15} />
+                          <I size={15} style={!active ? { color: "var(--clay-primary)" } : undefined} />
                         </div>
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{label}</span>
                       </div>

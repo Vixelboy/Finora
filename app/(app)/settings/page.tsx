@@ -20,6 +20,7 @@ import { useData } from "@/lib/use-data";
 import { downloadBlob } from "@/lib/export";
 import { Field, Modal, Skeleton } from "@/components/ui";
 import { CategoryManager } from "@/components/forms";
+import ClayThemeCustomizer from "@/components/ClayThemeCustomizer";
 
 const TABLES = [
   "expense_categories",
@@ -301,19 +302,29 @@ export default function SettingsPage() {
         </form>
       </Section>
 
-      {/* TAMPILAN */}
-      <Section icon={Palette} title="Tampilan">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-700 dark:text-slate-200">Mode Gelap / Terang</span>
+      {/* TAMPILAN & TEMA WARNA 3D CLAY */}
+      <Section icon={Palette} title="Tampilan & Tema Warna 3D Clay">
+        <div className="flex items-center justify-between pb-3 border-b border-violet-100/60 dark:border-white/5">
+          <div>
+            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">Mode Gelap / Terang</p>
+            <p className="text-[10px] text-slate-400">Pilih mode tampilan siang atau malam</p>
+          </div>
           <button
             onClick={() => {
               const d = document.documentElement.classList.toggle("dark");
               localStorage.setItem("theme", d ? "dark" : "light");
+              // Dispatch event agar tema gradasi clay segera menyesuaikan alpha background
+              window.dispatchEvent(new Event("finora:theme-toggle"));
             }}
             className="rounded-full border border-violet-200 bg-white/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition active:scale-95 hover:bg-violet-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
           >
             Ganti Mode
           </button>
+        </div>
+
+        {/* 3D Clay & Multi-Color Customizer */}
+        <div className="pt-1">
+          <ClayThemeCustomizer />
         </div>
       </Section>
 

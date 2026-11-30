@@ -63,16 +63,15 @@ export default function QuickAdd() {
   return (
     <>
       {/* DESKTOP FLOATING FAB */}
-      <div className="fixed bottom-6 right-6 z-30 hidden md:flex">
-        <motion.button
+      <div className="fixed bottom-6 right-6 z-50 hidden md:flex pointer-events-auto">
+        <button
           aria-label="Tambah cepat"
-          onClick={() => setMenu(!menu)}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-tr from-brand to-indigo-500 text-white shadow-lg shadow-violet-500/30"
+          onClick={() => setMenu((prev) => !prev)}
+          style={{ background: "var(--clay-theme-gradient)" }}
+          className="clay-btn flex h-14 w-14 items-center justify-center !rounded-full text-white shadow-xl transition-all duration-75 active:scale-90 hover:scale-105 cursor-pointer"
         >
-          <Plus size={24} className={menu ? "rotate-45 transition-transform" : "transition-transform"} />
-        </motion.button>
+          <Plus size={26} className={menu ? "rotate-45 transition-transform duration-100" : "transition-transform duration-100"} />
+        </button>
       </div>
 
       {/* QUICK ADD ACTION SHEET */}
@@ -118,11 +117,11 @@ export default function QuickAdd() {
                   <button
                     key={o.k}
                     onClick={() => selectOption(o.k)}
-                    className="flex w-full items-center justify-between rounded-xl border border-violet-100/70 bg-white/80 p-2.5 sm:p-3 text-left transition-all duration-75 active:scale-[0.98] hover:bg-violet-50/70 dark:border-white/5 dark:bg-white/5 dark:hover:bg-white/10"
+                    className="clay-card flex w-full items-center justify-between p-2.5 sm:p-3 text-left transition-all duration-75 active:scale-[0.98] hover:translate-y-[-1px]"
                   >
                     <div className="flex items-center gap-2.5">
                       <div
-                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr ${o.color} text-white shadow-sm`}
+                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr ${o.color} text-white shadow-clay-sm`}
                       >
                         <o.icon size={17} />
                       </div>

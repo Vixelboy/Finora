@@ -112,7 +112,7 @@ export function getInitialDemoData() {
       name: "WiFi Indihome / MyRepublic",
       amount: 320000,
       paid_amount: 0,
-      due_date: addDays(t, 3),
+      due_date: `${y}-${pad(m)}-20`,
       status: "unpaid",
       display_status: "unpaid",
       remaining: 320000,
@@ -134,7 +134,7 @@ export function getInitialDemoData() {
       name: "Langganan Spotify & iCloud",
       amount: 85000,
       paid_amount: 0,
-      due_date: addDays(t, 7),
+      due_date: `${y}-${pad(m)}-28`,
       status: "unpaid",
       display_status: "unpaid",
       remaining: 85000,
@@ -232,9 +232,14 @@ export function getInitialDemoData() {
   };
 }
 
-export function initDemoStore() {
+export const DEMO_DATA_VERSION = "finora_demo_v3";
+
+export function initDemoStore(force = false) {
   if (typeof window === "undefined") return;
-  if (!localStorage.getItem("finora_demo_initialized")) {
+  const currentVer = localStorage.getItem("finora_demo_version");
+  const hasExpenses = !!localStorage.getItem("finora_demo_expenses");
+
+  if (force || currentVer !== DEMO_DATA_VERSION || !hasExpenses) {
     const data = getInitialDemoData();
     localStorage.setItem("finora_demo_categories", JSON.stringify(data.categories));
     localStorage.setItem("finora_demo_incomes", JSON.stringify(data.incomes));
@@ -244,6 +249,9 @@ export function initDemoStore() {
     localStorage.setItem("finora_demo_savings", JSON.stringify(data.savings));
     localStorage.setItem("finora_demo_notifications", JSON.stringify(data.notifications));
     localStorage.setItem("finora_demo_profile", JSON.stringify(data.profile));
+    localStorage.setItem("finora_demo_version", DEMO_DATA_VERSION);
     localStorage.setItem("finora_demo_initialized", "true");
+    localStorage.setItem("finora_demo", "true");
+    document.cookie = "finora_demo=true; path=/; max-age=604800";
   }
 }

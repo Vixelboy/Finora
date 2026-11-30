@@ -93,8 +93,18 @@ export default function Dashboard() {
       billPaid = sum(d.bills, "paid_amount");
     const days = new Date(y, m, 0).getDate();
     const series = Array.from({ length: days }, (_, i) => ({ label: String(i + 1), income: 0, expense: 0 }));
-    d.inc.forEach((r: any) => (series[Number(r.income_date.slice(8)) - 1].income += Number(r.amount)));
-    d.exp.forEach((r: any) => (series[Number(r.expense_date.slice(8)) - 1].expense += Number(r.amount)));
+    d.inc.forEach((r: any) => {
+      const day = Number(String(r.income_date || "").slice(8, 10));
+      if (day >= 1 && day <= days && series[day - 1]) {
+        series[day - 1].income += Number(r.amount || 0);
+      }
+    });
+    d.exp.forEach((r: any) => {
+      const day = Number(String(r.expense_date || "").slice(8, 10));
+      if (day >= 1 && day <= days && series[day - 1]) {
+        series[day - 1].expense += Number(r.amount || 0);
+      }
+    });
     const cm: Record<string, number> = {};
     d.exp.forEach((r: any) => {
       const n = r.expense_categories?.name ?? "Tanpa kategori";
@@ -148,7 +158,7 @@ export default function Dashboard() {
         />
       </PageHead>
 
-      {loading || !v || !d ? (
+      {loading ? (
         <div className="space-y-3">
           <Skeleton className="h-40 sm:h-52 !rounded-2xl" />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -158,100 +168,130 @@ export default function Dashboard() {
             <Skeleton className="h-16 !rounded-xl" />
           </div>
         </div>
+      ) : !v || !d ? (
+        <div className="clay-card p-6 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Data demo belum termuat</p>
+          <p className="text-xs text-slate-500">Klik tombol di bawah untuk menginisialisasi ulang seluruh contoh data demo.</p>
+          <button
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                import("@/lib/demo-data").then(({ initDemoStore }) => {
+                  initDemoStore(true);
+                  location.reload();
+                });
+              }
+            }}
+            className="clay-btn !px-4 !py-2 text-xs font-bold cursor-pointer"
+          >
+            Inisialisasi Data Demo ✨
+          </button>
+        </div>
       ) : (
         <>
-          {/* HERO WALLET BALANCE CARD (COMPACT & SLEEK) */}
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-purple-800 p-4 sm:p-5 text-white shadow-md shadow-violet-500/20">
-            {/* Background Decorative Rings */}
-            <div className="pointer-events-none absolute -right-8 -bottom-8 h-36 w-36 rounded-full bg-white/10 blur-lg" />
-            <div className="pointer-events-none absolute right-8 top-0 h-20 w-20 rounded-full bg-amber-400/15 blur-md" />
+          {/* HERO WALLET BALANCE CARD (3D CLAY AESTHETIC) */}
+          <div
+            className="clay-hero relative overflow-hidden p-4 sm:p-5 text-white shadow-xl transition-all"
+            style={{ background: "var(--clay-theme-gradient)" }}
+          >
+            {/* Background Decorative Clay Sheen */}
+            <div className="pointer-events-none absolute -right-8 -bottom-8 h-36 w-36 rounded-full bg-white/15 blur-lg" />
+            <div className="pointer-events-none absolute right-8 top-0 h-20 w-20 rounded-full bg-white/20 blur-md" />
 
             {/* Top Bar on Card */}
             <div className="flex items-center justify-between pb-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-violet-200">
-                <Sparkles size={13} className="text-amber-300" />
+              <div
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: "var(--clay-hero-text-sub, rgba(255,255,255,0.9))" }}
+              >
+                <Sparkles size={13} className="text-amber-300 drop-shadow-sm" />
                 <span>Total Saldo Bersih</span>
               </div>
               <button
                 onClick={toggleHideBalance}
                 aria-label={hideBalance ? "Tampilkan Saldo" : "Sembunyikan Saldo"}
-                className="flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm transition-all duration-75 active:scale-90 hover:bg-white/25"
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !border-white/80 dark:!border-white/20 !text-slate-800 dark:!text-slate-100 flex items-center gap-1.5 !rounded-full px-3 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md transition-all duration-75 active:scale-90 cursor-pointer"
               >
-                {hideBalance ? <EyeOff size={12} /> : <Eye size={12} />}
+                {hideBalance ? <EyeOff size={13} /> : <Eye size={13} />}
                 <span>{hideBalance ? "Buka" : "Tutup"}</span>
               </button>
             </div>
 
             {/* Big Balance Nominal */}
             <div className="py-0.5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h2
+                className="text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-sm"
+                style={{ color: "var(--clay-hero-text, #ffffff)" }}
+              >
                 {formatNum(d.balance)}
               </h2>
             </div>
 
-            {/* Inflow & Outflow Chips */}
-            <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-white/15 pt-2">
-              <div className="flex items-center gap-1.5">
-                <div className="grid h-6 w-6 place-items-center rounded-md bg-emerald-500/25 text-emerald-300">
-                  <ArrowDownRight size={14} />
+            {/* Inflow & Outflow Chips (High-contrast glass badges that NEVER get washed out) */}
+            <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-white/25 pt-2">
+              <div className="flex items-center gap-2 rounded-2xl bg-white/90 dark:bg-slate-900/85 p-2 shadow-sm border border-white/70 dark:border-white/10 backdrop-blur-md">
+                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-emerald-500 text-white shadow-clay-sm">
+                  <ArrowDownRight size={15} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[9px] text-violet-200 truncate">Pemasukan</p>
-                  <p className="text-xs font-bold text-emerald-300 truncate">+{formatNum(v.income)}</p>
+                  <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate">Pemasukan</p>
+                  <p className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 truncate">+{formatNum(v.income)}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <div className="grid h-6 w-6 place-items-center rounded-md bg-rose-500/25 text-rose-300">
-                  <ArrowUpRight size={14} />
+              <div className="flex items-center gap-2 rounded-2xl bg-white/90 dark:bg-slate-900/85 p-2 shadow-sm border border-white/70 dark:border-white/10 backdrop-blur-md">
+                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-rose-500 text-white shadow-clay-sm">
+                  <ArrowUpRight size={15} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[9px] text-violet-200 truncate">Pengeluaran</p>
-                  <p className="text-xs font-bold text-rose-300 truncate">-{formatNum(v.expense)}</p>
+                  <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate">Pengeluaran</p>
+                  <p className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400 truncate">-{formatNum(v.expense)}</p>
                 </div>
               </div>
             </div>
 
-            {/* Quick Actions Bar */}
-            <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-white/15 pt-2">
+            {/* Quick Actions Bar (All 4 buttons are tactile, high-contrast clay buttons) */}
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/25 pt-2.5">
               <button
                 onClick={triggerQuickAdd}
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg sm:rounded-xl bg-white py-1.5 text-[11px] font-bold text-violet-700 shadow-sm transition-all duration-75 active:scale-95 hover:bg-violet-50"
+                className="clay-btn-outline !bg-white hover:!bg-slate-50 !text-slate-800 dark:!bg-slate-900 dark:!text-white flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-black shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/80 dark:border-white/20"
               >
-                <Plus size={13} />
+                <Plus size={14} className="text-brand font-black" />
                 <span>Catat</span>
               </button>
               <Link
                 href="/bills"
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg sm:rounded-xl bg-white/15 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition-all duration-75 active:scale-95 hover:bg-white/25"
+                prefetch={true}
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
               >
-                <Receipt size={13} />
+                <Receipt size={14} className="text-brand" />
                 <span>Tagihan</span>
               </Link>
               <Link
                 href="/budget"
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg sm:rounded-xl bg-white/15 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition-all duration-75 active:scale-95 hover:bg-white/25"
+                prefetch={true}
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
               >
-                <Target size={13} />
+                <Target size={14} className="text-brand" />
                 <span>Budget</span>
               </Link>
               <Link
                 href="/analytics"
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg sm:rounded-xl bg-white/15 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition-all duration-75 active:scale-95 hover:bg-white/25"
+                prefetch={true}
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
               >
-                <BarChart3 size={13} />
+                <BarChart3 size={14} className="text-brand" />
                 <span>Laporan</span>
               </Link>
             </div>
           </div>
 
-          {/* KEY FINANCIAL METRICS GRID (COMPACT CARDS) */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {/* KEY FINANCIAL METRICS GRID (AUTHENTIC 3D CLAY CARDS) */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {/* Sisa Bulan Ini */}
-            <div className="glass p-2.5 sm:p-3">
-              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Sisa Uang Bln Ini</p>
+            <div className="clay-card p-3 sm:p-3.5 !rounded-2xl">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sisa Uang Bln Ini</p>
               <p
-                className={`mt-0.5 text-sm sm:text-base font-bold ${
+                className={`mt-1 text-base sm:text-lg font-black tracking-tight ${
                   v.income - v.expense >= 0 ? "text-emerald-500" : "text-rose-500"
                 }`}
               >
@@ -260,25 +300,25 @@ export default function Dashboard() {
             </div>
 
             {/* Sisa Tagihan */}
-            <div className="glass p-2.5 sm:p-3">
-              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Tagihan Belum Lunas</p>
-              <p className="mt-0.5 text-sm sm:text-base font-bold text-rose-500">
+            <div className="clay-card p-3 sm:p-3.5 !rounded-2xl">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tagihan Belum Lunas</p>
+              <p className="mt-1 text-base sm:text-lg font-black tracking-tight text-rose-500">
                 {formatNum(v.billTotal - v.billPaid)}
               </p>
             </div>
 
             {/* Pengeluaran Wajib */}
-            <div className="glass p-2.5 sm:p-3 ring-1 ring-brand/30">
-              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">⭐ Pos Wajib</p>
-              <p className="mt-0.5 text-sm sm:text-base font-bold text-brand">
+            <div className="clay-card p-3 sm:p-3.5 !rounded-2xl ring-2 ring-brand/30">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">⭐ Pos Wajib</p>
+              <p className="mt-1 text-base sm:text-lg font-black tracking-tight text-brand">
                 {formatNum(v.mandatory)}
               </p>
             </div>
 
             {/* Pengeluaran Opsional */}
-            <div className="glass p-2.5 sm:p-3">
-              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Pos Opsional</p>
-              <p className="mt-0.5 text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200">
+            <div className="clay-card p-3 sm:p-3.5 !rounded-2xl">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pos Opsional</p>
+              <p className="mt-1 text-base sm:text-lg font-black tracking-tight text-slate-700 dark:text-slate-200">
                 {formatNum(v.expense - v.mandatory)}
               </p>
             </div>

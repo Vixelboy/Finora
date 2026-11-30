@@ -5,7 +5,8 @@ import { Bell, Moon, Sun, WifiOff } from "lucide-react";
 import Nav from "./Nav";
 import QuickAdd from "./QuickAdd";
 import InstallPrompt from "./InstallPrompt";
-import { ensureRecurring, ok, sb } from "@/lib/db";
+import { ensureRecurring, isDemoMode, ok, sb } from "@/lib/db";
+import { initDemoStore } from "@/lib/demo-data";
 import { syncNotifications } from "@/lib/notify";
 import { useData } from "@/lib/use-data";
 
@@ -18,7 +19,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Ganti tema"
-      className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border border-violet-100/80 bg-white/70 text-slate-700 transition-all duration-100 active:scale-90 hover:bg-violet-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+      className="clay-btn-outline grid h-8 w-8 sm:h-9 sm:w-9 place-items-center !rounded-full text-slate-700 transition-all duration-100 active:scale-90 dark:text-slate-200"
     >
       <Sun size={15} className="hidden dark:block text-amber-300" />
       <Moon size={15} className="dark:hidden text-violet-600" />
@@ -50,9 +51,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    setIsDemo(
-      document.cookie.includes("finora_demo=true") || localStorage.getItem("finora_demo") === "true"
-    );
+    const demo = isDemoMode();
+    setIsDemo(demo);
+    if (demo) {
+      initDemoStore();
+    }
 
     // Registrasi Service Worker PWA
     if ("serviceWorker" in navigator) {
@@ -92,7 +95,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const firstName = profile?.full_name ? profile.full_name.split(" ")[0] : "Teman";
 
   return (
-    <div className="min-h-screen bg-brand-soft text-slate-800 antialiased dark:bg-brand-navy dark:text-slate-100">
+    <div className="min-h-screen text-slate-800 antialiased dark:text-slate-100 transition-colors">
       {/* OFFLINE STATUS BANNER */}
       {isOffline && (
         <div className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-amber-500 py-1 px-3 text-[11px] font-semibold text-white shadow-sm">
@@ -107,19 +110,22 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {/* MAIN CONTAINER */}
       <div className="mx-auto max-w-5xl md:ml-64">
         {/* NATIVE APP BAR (TOP HEADER) */}
-        <header className="sticky top-0 z-30 border-b border-violet-100/60 bg-white/80 px-3.5 pt-safe pb-2 backdrop-blur-md dark:border-white/5 dark:bg-brand-navy/80 sm:px-6 sm:py-3">
+        <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 px-3.5 pt-safe pb-2 backdrop-blur-md dark:border-white/5 dark:bg-slate-900/60 sm:px-6 sm:py-3 shadow-sm">
           <div className="flex items-center justify-between">
             {/* Left: User greeting on mobile, or brand identity */}
             <div className="flex items-center gap-2">
-              <Link href="/settings" className="relative shrink-0">
+              <Link href="/settings" prefetch={true} className="relative shrink-0">
                 {profile?.avatar_url ? (
                   <img
                     src={profile.avatar_url}
                     alt={profile.full_name ?? "User"}
-                    className="h-8 w-8 rounded-full object-cover ring-2 ring-brand/30"
+                    className="h-8 w-8 rounded-full object-cover ring-2 ring-brand/30 shadow-clay-sm"
                   />
                 ) : (
-                  <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-tr from-brand to-indigo-500 text-xs font-bold text-white shadow-sm">
+                  <div
+                    className="grid h-8 w-8 place-items-center rounded-full text-xs font-bold text-white shadow-clay-sm border border-white/40"
+                    style={{ background: "var(--clay-theme-gradient)" }}
+                  >
                     {firstName[0].toUpperCase()}
                   </div>
                 )}
@@ -140,7 +146,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     </button>
                   )}
                 </div>
-                <p className="text-[10px] font-bold tracking-tight text-brand mt-0.5">FINORA APP</p>
+                <p className="text-[10px] font-black tracking-tight text-brand mt-0.5" style={{ color: "var(--clay-primary)" }}>
+                  FINORA CLAY
+                </p>
               </div>
             </div>
 
@@ -150,12 +158,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
               <Link
                 href="/notifications"
+                prefetch={true}
                 aria-label="Notifikasi"
-                className="relative grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full border border-violet-100/80 bg-white/70 text-slate-700 transition-all duration-100 active:scale-90 hover:bg-violet-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+                className="clay-btn-outline relative grid h-8 w-8 sm:h-9 sm:w-9 place-items-center !rounded-full text-slate-700 transition-transform duration-75 active:scale-90 dark:text-slate-200 cursor-pointer"
               >
                 <Bell size={15} />
                 {!!unread && (
-                  <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold text-white ring-1.5 ring-white dark:ring-slate-900">
+                  <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold text-white ring-1.5 ring-white dark:ring-slate-900 shadow-sm">
                     {unread > 99 ? "99+" : unread}
                   </span>
                 )}

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BellRing, Plus, PiggyBank, Calendar, Clock, Check, FastForward } from "lucide-react";
+import { BellRing, Plus, Coins, Calendar, Clock, Check, FastForward } from "lucide-react";
 import { toast } from "sonner";
 import { ok, refresh, sb } from "@/lib/db";
 import { useData } from "@/lib/use-data";
@@ -86,7 +86,7 @@ export default function SavingsPage() {
       </PageHead>
 
       <div className="glass flex items-start gap-2.5 p-2.5 rounded-xl text-xs text-slate-600 dark:text-slate-300">
-        <PiggyBank size={16} className="shrink-0 text-brand mt-0.5" />
+        <Coins size={16} className="shrink-0 text-brand mt-0.5" />
         <p>
           Fitur ini adalah <b>pengingat disiplin menabung</b>. Finora tidak memindahkan saldo bank sungguhan.
         </p>

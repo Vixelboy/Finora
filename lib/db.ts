@@ -5,7 +5,12 @@ import { monthRange } from "@/lib/format";
 import { initDemoStore } from "./demo-data";
 
 export const isDemoMode = () => {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined") {
+    return (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")
+    );
+  }
   return (
     document.cookie.includes("finora_demo=true") ||
     localStorage.getItem("finora_demo") === "true" ||
@@ -15,9 +20,12 @@ export const isDemoMode = () => {
 };
 
 function createMockClient() {
-  initDemoStore();
+  if (typeof window !== "undefined") {
+    initDemoStore();
+  }
 
   const getTable = (t: string) => {
+    if (typeof window === "undefined") return [];
     try {
       return JSON.parse(localStorage.getItem(`finora_demo_${t}`) || "[]");
     } catch {
@@ -26,7 +34,9 @@ function createMockClient() {
   };
 
   const setTable = (t: string, data: any) => {
-    localStorage.setItem(`finora_demo_${t}`, JSON.stringify(data));
+    if (typeof window !== "undefined") {
+      localStorage.setItem(`finora_demo_${t}`, JSON.stringify(data));
+    }
   };
 
   return {
@@ -34,8 +44,11 @@ function createMockClient() {
       getSession: async () => ({ data: { session: { user: { id: "demo-user-id" } } } }),
       getUser: async () => ({ data: { user: { id: "demo-user-id", email: "demo@finora.app" } } }),
       signOut: async () => {
-        document.cookie = "finora_demo=; path=/; max-age=0";
-        localStorage.removeItem("finora_demo");
+        if (typeof window !== "undefined") {
+          document.cookie = "finora_demo=; path=/; max-age=0";
+          localStorage.removeItem("finora_demo");
+          localStorage.removeItem("finora_demo_initialized");
+        }
       },
     },
     rpc: async (fn: string) => {
@@ -58,11 +71,11 @@ function createMockClient() {
         select: (_cols?: string, opts?: any) => {
           if (opts?.count === "exact" && opts?.head) {
             const count = rows.filter((r) => !r.is_read).length;
+            const res = { count, data: null, error: null };
             return {
-              count,
-              data: null,
-              error: null,
-              then: (fn: any) => fn({ count, data: null, error: null }),
+              ...res,
+              then: (fn: any, reject?: any) => Promise.resolve(res).then(fn, reject),
+              catch: (reject: any) => Promise.resolve(res).catch(reject),
             };
           }
           return query;
@@ -104,24 +117,30 @@ function createMockClient() {
           return query;
         },
         range: (start: number, end: number) => {
-          rows = rows.slice(start, end + 1);
-          return Promise.resolve({ data: rows, error: null });
+          const sliced = rows.slice(start, end + 1);
+          return Promise.resolve({ data: sliced, error: null });
         },
         single: async () => {
           if (tName === "profiles") {
-            const prof = JSON.parse(localStorage.getItem("finora_demo_profile") || "{}");
+            const prof = JSON.parse(
+              (typeof window !== "undefined" && localStorage.getItem("finora_demo_profile")) ||
+                '{"full_name":"Vixelboy"}'
+            );
             return { data: prof, error: null };
           }
           return { data: rows[0] || null, error: null };
         },
         maybeSingle: async () => {
           if (tName === "profiles") {
-            const prof = JSON.parse(localStorage.getItem("finora_demo_profile") || "{}");
+            const prof = JSON.parse(
+              (typeof window !== "undefined" && localStorage.getItem("finora_demo_profile")) ||
+                '{"full_name":"Vixelboy"}'
+            );
             return { data: prof, error: null };
           }
           return { data: rows[0] || null, error: null };
         },
-        insert: async (itemOrItems: any) => {
+        insert: (itemOrItems: any) => {
           const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
           const newRows = items.map((x) => ({
             ...x,
@@ -129,9 +148,12 @@ function createMockClient() {
           }));
           const current = getTable(tName);
           setTable(tName, [...newRows, ...current]);
-          return { data: newRows, error: null };
+          const res = { data: newRows, error: null };
+          const p = Promise.resolve(res) as any;
+          p.select = () => Promise.resolve(res);
+          return p;
         },
-        upsert: async (itemOrItems: any) => {
+        upsert: (itemOrItems: any) => {
           const items = Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems];
           const current = getTable(tName);
           const updated = [...current];
@@ -139,23 +161,32 @@ function createMockClient() {
             const idx = updated.findIndex(
               (x) =>
                 x.id === it.id ||
+                (x.ref_key && it.ref_key && x.ref_key === it.ref_key) ||
                 (x.category_id &&
                   x.category_id === it.category_id &&
                   x.month === it.month &&
                   x.year === it.year)
             );
             if (idx >= 0) updated[idx] = { ...updated[idx], ...it };
-            else updated.unshift({ ...it, id: it.id || `demo-${Date.now()}` });
+            else updated.unshift({ ...it, id: it.id || `demo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` });
           });
           setTable(tName, updated);
-          return { data: items, error: null };
+          const res = { data: items, error: null };
+          const p = Promise.resolve(res) as any;
+          p.select = () => Promise.resolve(res);
+          return p;
         },
         update: (patch: any) => ({
           eq: async (col: string, val: any) => {
             if (tName === "profiles") {
-              const prof = JSON.parse(localStorage.getItem("finora_demo_profile") || "{}");
+              const prof = JSON.parse(
+                (typeof window !== "undefined" && localStorage.getItem("finora_demo_profile")) ||
+                  '{"full_name":"Vixelboy"}'
+              );
               const next = { ...prof, ...patch };
-              localStorage.setItem("finora_demo_profile", JSON.stringify(next));
+              if (typeof window !== "undefined") {
+                localStorage.setItem("finora_demo_profile", JSON.stringify(next));
+              }
               return { data: next, error: null };
             }
             const current = getTable(tName);
@@ -176,7 +207,12 @@ function createMockClient() {
             return { data: [], error: null };
           },
         }),
-        then: (resolve: any) => resolve({ data: rows, error: null }),
+        then: (resolve: any, reject?: any) => {
+          return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+        },
+        catch: (reject: any) => {
+          return Promise.resolve({ data: rows, error: null }).catch(reject);
+        },
       };
 
       return query;
