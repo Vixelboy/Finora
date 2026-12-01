@@ -106,7 +106,7 @@ export default function SavingsPage() {
       {loading ? (
         <ListSkeleton />
       ) : !data?.length ? (
-        <Empty emoji="🐷" text="Belum ada target pengingat menabung. Mulai tetapkan tujuanmu!" />
+        <Empty emoji="🪙" text="Belum ada target pengingat menabung. Mulai tetapkan tujuanmu!" />
       ) : (
         <div className="space-y-2.5">
           {data.map((r) => {

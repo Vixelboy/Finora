@@ -110,7 +110,7 @@ export default function ExpensesPage() {
             placeholder="Cari pengeluaran…"
             value={f.q}
             onChange={(e) => setF({ ...f, q: e.target.value })}
-            className="input !pl-8.5 !py-1.5 text-xs"
+            className="input !pl-9 !py-1.5 text-xs"
           />
           {f.q && (
             <button
@@ -260,7 +260,7 @@ export default function ExpensesPage() {
               }${r.note ? " · " + r.note : ""}`}
               extra={
                 r.bill_id ? (
-                  <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-1.5 py-0.2 text-[9px] text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                  <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
                     Pembayaran tagihan
                   </span>
                 ) : null

@@ -81,15 +81,21 @@ export default function InstallPrompt() {
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-md sm:bottom-6"
           >
-            <div className="glass-card flex items-center justify-between gap-3 border-violet-300/80 !bg-gradient-to-r !from-violet-600 !to-indigo-600 p-3.5 text-white shadow-xl shadow-violet-500/30">
+            <div
+              className="clay-hero flex items-center justify-between gap-3 p-3.5 shadow-xl"
+              style={{
+                background: "var(--clay-theme-gradient)",
+                color: "var(--clay-hero-text, #ffffff)",
+              }}
+            >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/20 backdrop-blur-md">
-                  <Sparkles size={20} className="text-amber-300" />
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/25 backdrop-blur-md border border-white/40">
+                  <Sparkles size={20} className="text-amber-300 drop-shadow-sm" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold leading-tight">Pasang Aplikasi Finora</p>
-                  <p className="truncate text-[11px] text-violet-100 opacity-90">
-                    Buka lebih cepat & rasakan pengalaman native
+                  <p className="text-xs font-extrabold leading-tight">Pasang Aplikasi Finora</p>
+                  <p className="truncate text-[11px] opacity-90">
+                    Buka lebih cepat &amp; rasakan pengalaman native
                   </p>
                 </div>
               </div>
@@ -97,14 +103,14 @@ export default function InstallPrompt() {
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={handleInstallClick}
-                  className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-violet-700 shadow-sm transition active:scale-95 hover:bg-violet-50"
+                  className="clay-btn-outline !bg-white !text-slate-800 !rounded-xl px-3 py-1.5 text-xs font-extrabold shadow-sm transition active:scale-95 hover:!bg-slate-50"
                 >
                   {isIOS ? "Panduan" : "Pasang"}
                 </button>
                 <button
                   onClick={dismiss}
                   aria-label="Tutup"
-                  className="grid h-7 w-7 place-items-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
+                  className="grid h-7 w-7 place-items-center rounded-full bg-white/85 text-slate-700 transition hover:bg-white shadow-sm"
                 >
                   <X size={15} />
                 </button>

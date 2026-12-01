@@ -214,8 +214,11 @@ export default function Nav() {
               type="button"
               onClick={triggerQuickAdd}
               aria-label="Tambah Transaksi Cepat"
-              style={{ background: "var(--clay-theme-gradient)" }}
-              className="-mt-3.5 flex h-11 w-11 items-center justify-center rounded-full clay-btn text-white shadow-clay-sm ring-3 ring-white transition-all duration-75 active:scale-90 cursor-pointer dark:ring-slate-900"
+              style={{
+                background: "var(--clay-theme-gradient)",
+                color: "var(--clay-hero-text, #ffffff)",
+              }}
+              className="-mt-3.5 flex h-12 w-12 items-center justify-center rounded-full clay-btn shadow-clay-sm ring-[3px] ring-white transition-all duration-75 active:scale-90 cursor-pointer dark:ring-slate-900"
             >
               <Plus size={22} className="stroke-[2.5]" />
             </button>
@@ -361,16 +364,19 @@ export default function Nav() {
                 {/* Shortcut Notifikasi */}
                 <Link
                   href="/notifications"
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex flex-col justify-between rounded-xl border p-2.5 transition active:scale-[0.97] ${
-                    path.startsWith("/notifications")
-                      ? "border-brand/40 bg-violet-50/90 dark:border-brand/50 dark:bg-violet-950/40"
-                      : "border-violet-100/70 bg-white/70 hover:bg-violet-50/50 dark:border-white/5 dark:bg-white/5"
+                  onClick={() => {
+                    if (path !== "/notifications") setPendingPath("/notifications");
+                    setMenuOpen(false);
+                  }}
+                  className={`clay-card flex flex-col justify-between p-2.5 transition active:scale-[0.97] ${
+                    currentPath.startsWith("/notifications")
+                      ? "!border-brand ring-2 ring-brand/30"
+                      : ""
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <div className="grid h-7 w-7 place-items-center rounded-lg bg-violet-100 text-brand dark:bg-white/10 dark:text-violet-300">
-                      <Bell size={15} />
+                    <div className="grid h-7 w-7 place-items-center rounded-lg bg-slate-100 text-brand dark:bg-white/10">
+                      <Bell size={15} style={{ color: "var(--clay-primary)" }} />
                     </div>
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-100">Notifikasi</span>
                   </div>

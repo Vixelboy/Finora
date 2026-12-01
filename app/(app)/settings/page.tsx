@@ -273,7 +273,13 @@ export default function SettingsPage() {
                 className="h-12 w-12 rounded-full object-cover ring-2 ring-brand/30"
               />
             ) : (
-              <div className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-tr from-brand to-indigo-500 text-lg font-bold text-white shadow-md">
+              <div
+                className="grid h-12 w-12 place-items-center rounded-full text-lg font-bold shadow-md border border-white/50"
+                style={{
+                  background: "var(--clay-theme-gradient)",
+                  color: "var(--clay-hero-text, #ffffff)",
+                }}
+              >
                 {(p.full_name || "?")[0].toUpperCase()}
               </div>
             )}

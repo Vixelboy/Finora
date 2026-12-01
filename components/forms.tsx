@@ -13,7 +13,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid");
 const money = (m = "Nominal harus lebih dari 0") => z.coerce.number({ invalid_type_error: m }).positive(m).max(99999999999);
 const note = z.string().max(500).nullable().optional();
 const name = z.string({ required_error: "Nama wajib diisi" }).trim().min(1, "Nama wajib diisi").max(120);
-const cat = z.string().nullable().optional();
+const cat = z.string().uuid().nullable().optional();
 const period = z.enum(["daily", "weekly", "monthly"]);
 
 export const useCats = (kind: "income" | "expense") =>

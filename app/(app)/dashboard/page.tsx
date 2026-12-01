@@ -43,7 +43,7 @@ export default function Dashboard() {
     window.dispatchEvent(new CustomEvent("finora:open-quick-add"));
   };
 
-  const { data: d, loading } = useData(async () => {
+  const { data: d, loading, reload } = useData(async () => {
     const s = sb();
     const { from, to } = monthRange(y, m);
     const pm = m === 1 ? 12 : m - 1,
@@ -170,20 +170,13 @@ export default function Dashboard() {
         </div>
       ) : !v || !d ? (
         <div className="clay-card p-6 text-center space-y-3">
-          <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Data demo belum termuat</p>
-          <p className="text-xs text-slate-500">Klik tombol di bawah untuk menginisialisasi ulang seluruh contoh data demo.</p>
+          <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Gagal memuat ringkasan data</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Pastikan koneksi internet & database Supabase aktif.</p>
           <button
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                import("@/lib/demo-data").then(({ initDemoStore }) => {
-                  initDemoStore(true);
-                  location.reload();
-                });
-              }
-            }}
+            onClick={() => reload()}
             className="clay-btn !px-4 !py-2 text-xs font-bold cursor-pointer"
           >
-            Inisialisasi Data Demo ✨
+            Muat Ulang Data
           </button>
         </div>
       ) : (
@@ -250,10 +243,10 @@ export default function Dashboard() {
             </div>
 
             {/* Quick Actions Bar (All 4 buttons are tactile, high-contrast clay buttons) */}
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/25 pt-2.5">
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-white/25 pt-2.5">
               <button
                 onClick={triggerQuickAdd}
-                className="clay-btn-outline !bg-white hover:!bg-slate-50 !text-slate-800 dark:!bg-slate-900 dark:!text-white flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-black shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/80 dark:border-white/20"
+                className="clay-btn-outline !bg-white hover:!bg-slate-50 !text-slate-800 dark:!bg-slate-900 dark:!text-white flex items-center justify-center gap-1.5 !rounded-2xl py-2.5 sm:py-2 text-xs font-black shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/80 dark:border-white/20"
               >
                 <Plus size={14} className="text-brand font-black" />
                 <span>Catat</span>
@@ -261,7 +254,7 @@ export default function Dashboard() {
               <Link
                 href="/bills"
                 prefetch={true}
-                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex items-center justify-center gap-1.5 !rounded-2xl py-2.5 sm:py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
               >
                 <Receipt size={14} className="text-brand" />
                 <span>Tagihan</span>
@@ -269,7 +262,7 @@ export default function Dashboard() {
               <Link
                 href="/budget"
                 prefetch={true}
-                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex items-center justify-center gap-1.5 !rounded-2xl py-2.5 sm:py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
               >
                 <Target size={14} className="text-brand" />
                 <span>Budget</span>
@@ -277,7 +270,7 @@ export default function Dashboard() {
               <Link
                 href="/analytics"
                 prefetch={true}
-                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex flex-1 items-center justify-center gap-1.5 !rounded-2xl py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
+                className="clay-btn-outline !bg-white/90 hover:!bg-white dark:!bg-slate-900/80 !text-slate-800 dark:!text-slate-100 flex items-center justify-center gap-1.5 !rounded-2xl py-2.5 sm:py-2 text-xs font-extrabold backdrop-blur-md shadow-sm transition-transform duration-75 active:scale-95 cursor-pointer border border-white/70 dark:border-white/15"
               >
                 <BarChart3 size={14} className="text-brand" />
                 <span>Laporan</span>

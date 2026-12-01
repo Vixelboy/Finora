@@ -7,31 +7,13 @@ export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   const p = req.nextUrl.pathname;
   const isPublic = PUBLIC.some((x) => p.startsWith(x));
-  const isDemo = req.cookies.get("finora_demo")?.value === "true";
 
-  // Jika mode demo aktif, izinkan akses ke semua halaman aplikasi
-  if (isDemo) {
-    if (p === "/login" || p === "/register") {
-      return NextResponse.redirect(new URL("/dashboard", req.url));
-    }
-    return res;
-  }
-
-  // Jika Supabase URL belum diisi atau masih placeholder, otomatis izinkan demo mode
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey || supabaseUrl.includes("placeholder")) {
-    // Auto-set demo cookie so the app works without real Supabase
-    if (p === "/login" || p === "/register") {
-      const redirect = NextResponse.redirect(new URL("/dashboard", req.url));
-      redirect.cookies.set("finora_demo", "true", { path: "/", maxAge: 604800 });
-      return redirect;
-    }
-    // Allow all app pages in placeholder/demo mode
-    const demoRes = NextResponse.next({ request: req });
-    demoRes.cookies.set("finora_demo", "true", { path: "/", maxAge: 604800 });
-    return demoRes;
+    if (!isPublic) return NextResponse.redirect(new URL("/login", req.url));
+    return res;
   }
 
   try {
@@ -52,7 +34,7 @@ export async function middleware(req: NextRequest) {
 
     if (!user && !isPublic) return NextResponse.redirect(new URL("/login", req.url));
     if (user && (p === "/login" || p === "/register")) return NextResponse.redirect(new URL("/dashboard", req.url));
-  } catch (err) {
+  } catch {
     if (!isPublic) return NextResponse.redirect(new URL("/login", req.url));
   }
 

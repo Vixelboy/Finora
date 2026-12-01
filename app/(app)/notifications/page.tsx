@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { AlarmClock, AlertTriangle, BarChart3, Check, CheckCheck, PiggyBank, Receipt, Settings, Trash2 } from "lucide-react";
+import { AlarmClock, AlertTriangle, BarChart3, Check, CheckCheck, Coins, Receipt, Settings, Trash2 } from "lucide-react";
 import { ok, refresh, sb } from "@/lib/db";
 import { useData } from "@/lib/use-data";
 import { Empty, ListSkeleton, PageHead } from "@/components/ui";
@@ -9,7 +9,7 @@ const ICON: Record<string, any> = {
   bill_due: AlarmClock,
   bill_overdue: AlertTriangle,
   budget: Receipt,
-  saving: PiggyBank,
+  saving: Coins,
   summary: BarChart3,
 };
 
@@ -76,7 +76,7 @@ export default function NotificationsPage() {
                 className={`glass flex items-start gap-2.5 p-2.5 rounded-xl sm:rounded-2xl transition ${
                   n.is_read
                     ? "opacity-65"
-                    : "border-l-3 !border-l-brand ring-1 ring-brand/30 dark:bg-slate-900/90"
+                    : "border-l-[3px] !border-l-brand ring-1 ring-brand/30 dark:bg-slate-900/90"
                 }`}
               >
                 <div

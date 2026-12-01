@@ -4,9 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { initDemoStore } from "@/lib/demo-data";
 
 const schema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -21,6 +20,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!supabaseUrl || supabaseUrl.includes("placeholder")) {
+      toast.error("Supabase belum dikonfigurasi. Isi NEXT_PUBLIC_SUPABASE_URL & ANON_KEY terlebih dahulu.");
+      return;
+    }
+
     const f = new FormData(e.currentTarget);
     const sb = createClient();
     setLoading(true);
@@ -41,6 +46,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         if (error) return toast.error(error.message);
         toast.success("Password diperbarui");
         router.push("/dashboard");
+        router.refresh();
         return;
       }
 
@@ -50,13 +56,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       if (mode === "login") {
         const { error } = await sb.auth.signInWithPassword(p.data);
         if (error) {
-          // Beri petunjuk ramah jika Supabase belum disetup
           if (
             error.message.includes("Failed to fetch") ||
             error.message.includes("Invalid API key") ||
             error.message.includes("network")
           ) {
-            toast.error("Database Supabase belum terhubung. Gunakan tombol 'Mode Demo' di bawah.");
+            toast.error("Gagal terhubung ke server Supabase. Periksa koneksi internet atau konfigurasi API key.");
             return;
           }
           return toast.error(error.message);
@@ -73,7 +78,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         });
         if (error) {
           if (error.message.includes("Failed to fetch")) {
-            toast.error("Database Supabase belum terhubung. Gunakan tombol 'Mode Demo' di bawah.");
+            toast.error("Gagal terhubung ke server Supabase. Periksa koneksi internet atau konfigurasi API key.");
             return;
           }
           return toast.error(error.message);
@@ -90,15 +95,6 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     }
   }
 
-  const enterDemoMode = () => {
-    initDemoStore();
-    document.cookie = "finora_demo=true; path=/; max-age=604800";
-    localStorage.setItem("finora_demo", "true");
-    toast.success("Masuk dalam Mode Demo Finora! ✨");
-    router.push("/dashboard");
-    router.refresh();
-  };
-
   const titles = {
     login: "Selamat datang kembali 👋",
     register: "Mulai atur uangmu dengan santai ✨",
@@ -107,92 +103,84 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   };
 
   return (
-    <main className="grid min-h-screen place-items-center bg-gradient-to-br from-violet-200 via-brand-soft to-sky-100 p-3 sm:p-4 dark:from-violet-950 dark:via-brand-navy dark:to-brand-navy">
+    <main className="grid min-h-screen place-items-center p-4 pt-safe pb-safe">
       <div className="w-full max-w-sm space-y-3">
-        <form onSubmit={submit} className="glass w-full space-y-3 p-4 sm:p-6 rounded-2xl">
-          <div className="flex items-center gap-2">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-tr from-brand to-indigo-500 text-white shadow-md shadow-violet-500/30">
-              <Sparkles size={18} />
+        <form onSubmit={submit} className="clay-card w-full space-y-3.5 p-5 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="clay-icon-primary grid h-10 w-10 place-items-center rounded-2xl shadow-clay-sm"
+              style={{ background: "var(--clay-theme-gradient)" }}
+            >
+              <Sparkles size={19} className="drop-shadow-sm" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-brand tracking-tight">FINORA</h1>
-              <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Gen Z Finance</p>
+              <h1 className="text-xl font-black tracking-tight" style={{ color: "var(--clay-primary)" }}>
+                FINORA
+              </h1>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">3D Clay Finance</p>
             </div>
           </div>
 
-          <p className="text-xs text-slate-600 dark:text-slate-300">{titles[mode]}</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">{titles[mode]}</p>
 
-          {mode === "register" && <input name="name" required placeholder="Nama Lengkap" className="input text-xs" />}
-          {mode !== "reset" && <input name="email" type="email" required placeholder="Email" className="input text-xs" />}
+          {mode === "register" && (
+            <input name="name" required placeholder="Nama Lengkap" className="clay-input text-sm" autoComplete="name" />
+          )}
+          {mode !== "reset" && (
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder="Email"
+              className="clay-input text-sm"
+              autoComplete="email"
+              inputMode="email"
+            />
+          )}
           {mode !== "forgot" && (
             <input
               name="password"
               type="password"
               required
               placeholder={mode === "reset" ? "Password baru (min. 8 karakter)" : "Password (min. 8 karakter)"}
-              className="input text-xs"
+              className="clay-input text-sm"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
             />
           )}
 
-          <button className="btn w-full !py-2.5 text-xs sm:text-sm" disabled={loading}>
+          <button className="clay-btn w-full !py-3 text-sm font-bold" disabled={loading}>
             {loading
               ? "Memproses..."
               : { login: "Masuk", register: "Daftar", forgot: "Kirim Tautan Reset", reset: "Simpan Password" }[mode]}
           </button>
 
-          {/* DEMO MODE SHORTCUT */}
-          <div className="relative py-0.5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-violet-200 dark:border-white/10" />
-            </div>
-            <div className="relative flex justify-center text-[11px]">
-              <span className="bg-white/90 px-2.5 text-slate-400 dark:bg-slate-900 dark:text-slate-500">
-                atau coba langsung
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={enterDemoMode}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-violet-50/80 py-2.5 text-xs font-bold text-brand shadow-sm transition active:scale-95 hover:bg-violet-100 dark:bg-white/5 dark:text-violet-300 dark:hover:bg-white/10"
-          >
-            <Sparkles size={15} />
-            <span>Masuk Mode Demo / Tamu</span>
-            <ArrowRight size={13} />
-          </button>
-
-          <p className="text-center text-[10px] text-slate-400">
-            *Mode demo memungkinkan Anda menjelajahi seluruh fitur & UI/UX tanpa akun Supabase.
-          </p>
-
-          <div className="space-y-1 text-center text-xs pt-0.5">
+          <div className="space-y-1.5 text-center text-xs pt-1">
             {mode === "login" && (
               <>
                 <p>
-                  <Link className="text-brand hover:underline" href="/forgot-password">
+                  <Link className="font-semibold text-brand hover:underline" href="/forgot-password">
                     Lupa password?
                   </Link>
                 </p>
-                <p className="text-slate-500">
+                <p className="text-slate-500 dark:text-slate-400">
                   Belum punya akun?{" "}
-                  <Link className="font-semibold text-brand hover:underline" href="/register">
+                  <Link className="font-bold text-brand hover:underline" href="/register">
                     Daftar di sini
                   </Link>
                 </p>
               </>
             )}
             {mode === "register" && (
-              <p className="text-slate-500">
+              <p className="text-slate-500 dark:text-slate-400">
                 Sudah punya akun?{" "}
-                <Link className="font-semibold text-brand hover:underline" href="/login">
+                <Link className="font-bold text-brand hover:underline" href="/login">
                   Masuk di sini
                 </Link>
               </p>
             )}
             {mode === "forgot" && (
               <p>
-                <Link className="text-brand hover:underline" href="/login">
+                <Link className="font-semibold text-brand hover:underline" href="/login">
                   Kembali ke login
                 </Link>
               </p>
