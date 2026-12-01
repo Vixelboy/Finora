@@ -107,12 +107,11 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       <div className="w-full max-w-sm space-y-3">
         <form onSubmit={submit} className="clay-card w-full space-y-3.5 p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
-            <div
-              className="clay-icon-primary grid h-10 w-10 place-items-center rounded-2xl shadow-clay-sm"
-              style={{ background: "var(--clay-theme-gradient)" }}
-            >
-              <Sparkles size={19} className="drop-shadow-sm" />
-            </div>
+            <img
+              src="/finoralogo.png"
+              alt="Finora"
+              className="h-10 w-10 shrink-0 rounded-2xl object-cover shadow-clay-sm border border-white/60"
+            />
             <div>
               <h1 className="text-xl font-black tracking-tight" style={{ color: "var(--clay-primary)" }}>
                 FINORA

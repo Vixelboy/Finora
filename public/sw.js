@@ -1,6 +1,7 @@
-const CACHE_NAME = "finora-v2";
+const CACHE_NAME = "finora-v3";
 const STATIC_ASSETS = [
   "/manifest.json",
+  "/finoralogo.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png"
 ];

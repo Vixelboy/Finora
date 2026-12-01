@@ -79,13 +79,12 @@ export default function Nav() {
       {/* DESKTOP SIDEBAR */}
       <aside className="clay-card fixed inset-y-3 left-3 hidden w-60 flex-col justify-between p-4 shadow-lg md:flex z-30">
         <div>
-          <div className="mb-5 flex items-center gap-2 px-2 py-1">
-            <div
-              className="clay-icon-primary grid h-9 w-9 place-items-center rounded-2xl text-white shadow-clay-sm"
-              style={{ background: "var(--clay-theme-gradient)" }}
-            >
-              <Sparkles size={18} />
-            </div>
+          <div className="mb-5 flex items-center gap-2.5 px-2 py-1">
+            <img
+              src="/finoralogo.png"
+              alt="Finora"
+              className="h-9 w-9 shrink-0 rounded-2xl object-cover shadow-clay-sm border border-white/60"
+            />
             <div>
               <span className="text-lg font-black tracking-tight" style={{ color: "var(--clay-primary)" }}>
                 FINORA
